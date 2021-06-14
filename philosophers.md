@@ -34,27 +34,27 @@
 
 10. 아래와 같은 옵션이 있어야함.
 
-    number_of_philosophers	time_to_die	time_to_eat	time_to_sleep [number_of_times_each_philosopher_must_eat]
+    - **number_of_philosopher**
 
-    10.1 number_of_philosophers
+      철학자 인원, 포크의 개수
 
-    ​	철학자 인원, 포크의 개수
+    - **time_to_die**
 
-    10.2 time_to_die 
+      millisecond 단위, 만약 철학자가 마지막 끼니나 시뮬레이션 시작했는데 time_to_die milisecond 가 지났는데도 먹지 않으면 죽음.
 
-    ​	millisecond 단위, 만약 철학자가 마지막 끼니나 시뮬레이션 시작했는데 time_to_die milisecond 가 지났	는데도 먹지 않으면 죽음.
+    - **time_to_eat**
 
-    10.3 time_to_eat
+      millisecond 단위, 먹는데 걸리는 시간을 뜻하며, 먹는 시간동안은 철학자는 두개의 포크가 필요함.
 
-    ​	millisecond 단위, 먹는데 걸리는 시간을 뜻하며, 먹는 시간동안은 철학자는 두개의 포크가 필요함.
+    - **time_to_sleep**
 
-    10.4 time_to_sleep
+      ​	millisecond 단위, 철학자가 잘 시간을 뜻함.
 
-    ​	millisecond 단위, 철학자가 잘 시간을 뜻함.
+    - **[number_of_times_each_philosopher_must_eat]**
 
-    10.5 number_of_times_each_philosopher_must_eat
+      이 인수는 옵션이고, 이 인수만큼 모든 철학자가 먹으면 시뮬레이션은 끝이 남. 이 옵션이 없으면, 철학자 한명이 죽어야 시뮬레이션이 멈춘다.
 
-    ​	이 인수는 옵션이고, 이 인수만큼 모든 철학자가 먹으면 시뮬레이션은 끝이 남. 이 옵션이 없으면, 철학자 한명이 죽어	야 시뮬레이션이 멈춘다.
+      
 
 11. 각 철학자는 1부터 number_of_philoospher 까지 중에 하나 숫자를 가짐.
 
@@ -63,6 +63,16 @@
 13. 철학자의 상태 변경은 다음과 같이 작성되어야 함.
 
     'X' 는 철학자가 가진 숫자로 대체됨. timestamp_in_ms 은 타임스템프이며, millisecond 단위임.
+
+    - timestamp_in_ms X has taken a fork
+
+    - timestamp_in_ms X is eating
+
+    - timestamp_in_ms X is sleeping
+
+    - timestamp_in_ms X is thinking
+
+    - timestamp_in_ms X died
 
 14. 출력된 상태는 다른 철학자와 상태와 뒤엉키거나 바뀌면 안됨.
 
@@ -110,5 +120,4 @@
 - Thread 관점으로 본다면, 하나의 Thread가 여러 개의 IO를 처리 가능하다.
 
 ---
-
 
