@@ -121,3 +121,4 @@
 
 ---
 
+https://github.com/Glagan/42-Philosophers/blob/master/philo_one/init.c
