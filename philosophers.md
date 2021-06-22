@@ -16,7 +16,7 @@
 
 1. 여러명의 철학자들이 원형 테이블에 앉아서 세가지 중에 한가지 일을 할 수 있음. (eating, thinking, sleeping)한 가지 일을 하는 중에 다른 일을 할 수 없음.
 
-2. 철학자들이 앉은 원형 테이블 중앙에는 a bowl of spaghetti 와 some forks 가 있음. 
+2. **철학자들이 앉은 원형 테이블 중앙에는 a bowl of spaghetti 와 some forks 가 있음. **
 
 3. 철학자는 병신이라 포크 하나로 스파게티 못먹음. 철학자는 무조건 포크 두개를 양손에 들고 먹어야한다.
 
@@ -94,31 +94,136 @@
 
 - [usleep](https://rockdrumy.tistory.com/1052) , [gettimeofday](https://mozi.tistory.com/127), [pthread_create](https://reakwon.tistory.com/56), [pthread_detach](https://bitsoul.tistory.com/161), [pthread_join](https://reakwon.tistory.com/56), [pthread_mutex_init, lock, unlock](https://bitsoul.tistory.com/172), [pthread_mutex_destroy](http://neosrtos.com/docs/posix_api/pthread_pthread_mutex_destroy.html)
 
-- [detach와 join 차이점](https://noel-embedded.tistory.com/1191), 
+- [detach와 join 차이점](https://noel-embedded.tistory.com/1191) , 
 
 동기
 
-![ㅁ](https://media.vlpt.us/images/wonhee010/post/dd6c1aab-eeec-453d-b43c-5f3dc9db9b4c/image.png)
+<img src="https://media.vlpt.us/images/wonhee010/post/dd6c1aab-eeec-453d-b43c-5f3dc9db9b4c/image.png" alt="ㅁ" style="zoom:70%;" />
 
 비동기
 
-![a](https://media.vlpt.us/images/wonhee010/post/132a4f9a-4468-4bce-9f49-374b2cb337bc/image.png)
+<img src="https://media.vlpt.us/images/wonhee010/post/132a4f9a-4468-4bce-9f49-374b2cb337bc/image.png" alt="a" style="zoom:70%;" />
 
 ### 비슷한 느낌인 blocking 과 non-blocking
 
-#### blocking
+- **블로킹**은 자신의 수행결과가 끝날 때까지 제어권을 갖고 있는 것을 의미합니다.
+- **논블로킹**은 자신이 호출되었을 때 제어권을 바로 자신을 호출한 쪽으로 넘기며, 자신을 호출한 쪽에서 다른 일을 할 수 있도록 하는 것을 의미합니다.start_threads
 
-- **요청한 작업을 마칠 때까지 계속 대기**한다.
-- 즉시 return한다.
-- return 값을 받아야 끝난다.
-- Thread 관점으로 본다면, 요청한 작업을 마칠 때까지 계속 대기하며 return 값을 받을 때까지 한 Thread를 계속 사용/대기 한다.
+### pthread_create 사용 시 주의할 점
 
-#### non-blocking
+- 메인 스레드가 먼저 끝나버리면, 실행 중이던 스레드는 종료된다. **메인 스레드에서 기다려줘야함.**
+- shell 에서 출력 값을 한 줄 씩 뽑으면, 한꺼번에 모아서 출력을 한다. **출력값 볼 땐 `\n` 필수**
 
-- **요청한 작업을 즉시 마칠 수 없다면 즉시 return**한다.
-- 즉시 리턴하지 않는다. (일을 못하게 막는다.)
-- Thread 관점으로 본다면, 하나의 Thread가 여러 개의 IO를 처리 가능하다.
+### 블로그에는 안나오지만, 실제 코드에 사용되는 mutex lock, unlock 심화 (필수)
+
+```c
+# include <stdio.h>
+# include <stdlib.h>
+# include <unistd.h>
+# include <sys/time.h>
+# include <pthread.h>
+
+pthread_mutex_t mutex;
+void *test(void *z)
+{
+    pthread_mutex_lock(&mutex);
+    int i = 0;
+    usleep(100);
+    while (i < 3)
+    {
+        printf("%d\n", i);
+        i++;
+        sleep(1);
+    }
+    pthread_mutex_unlock(&mutex);
+    return ((void *)0);
+}
+
+int main()
+{
+    pthread_t tid, tid2;
+
+    pthread_mutex_init(&mutex, 0);
+    pthread_create(&tid, NULL, test, NULL);
+    pthread_mutex_lock(&mutex);
+    pthread_create(&tid2, 0, &test, 0);
+    for (int i = 0; i < 6; i++)
+    {
+        printf("main%d\n",i);
+        if (i == 2 || i == 4)
+            pthread_mutex_unlock(&mutex);
+        if (i != 5)
+            sleep(1);
+    }
+    pthread_join(tid, 0);
+    pthread_join(tid2, 0);
+}
+```
 
 ---
 
-https://github.com/Glagan/42-Philosophers/blob/master/philo_one/init.c
+### 필요한 뮤텍스 변수
+
+ 	1. philo 수 만큼의 philo->eat_m : 먹는 횟수 카운트
+ 	2. fork 수 만큼의 state->forks_m : 포크 뮤텍스를 잡기위함
+ 	3. write_m : 단순히 메시지 출력 시
+ 	4. somebody_dead : 한 사람 죽는 것 메인에서 기다림 (init 에서 잠그고 시작함)
+
+### 코드에서 변수 mutex 의 역할 (monitor 함수와 eat 함수 안에서 쓰임)
+
+​	자는 것과 포크를 집거나 내려놓을 때와 다르게, 먹을 때는 eating 함수 내에서 limit 변수를 갱신하기 때문에
+
+​	monitor 함수에서 mutex_lock 를 걸어서, eat 함수가 만약 돌고 있다면, 기다려준다.
+
+### philo->eat_m 을 먼저 lock 하는 이유
+
+​	철학자가 3명이라고 가정함. must_monitor( )에서 3번 잠금.
+
+​	 잠금(init) ▶ 풂(philo1) ▶ 잠금(1) ▶ 풂(philo2) ▶잠금(2) ▶ 풂(philo3) ▶ 잠금(3)
+
+### 출력 함수에서 write_m 잠금을 하는 이유
+
+​	하지않을 시, 출력이 뒤죽박죽이 된다.
+
+---
+
+### 코드에서 눈여겨봐야 할 곳(main문부터 차례대로)
+
+```
+state 초기화 ▶ lock 모든 philo.eat_m ▶ lock sombody_dead_m ▶  lock 모든 forks_m ▶
+```
+
+(optional) 만약 must_count 가 있으면,
+
+```
+must_moniter() ▶ 모두가 카운트만큼 먹는 것을 기다림 ▶ OVER ▶ unlock someboyd_dead
+```
+
+다음
+
+```
+철학자 숫자만큼의 routine() 스레드 생성 ▶ set limit
+▶ monitor ▶
+▶	철학자수의 logic 들 (take_forks, eating, clean_forks, think) 무한반복
+limit = last_eat + time_to_die
+```
+
+---
+
+## 보너스
+
+ sem_open, sem_close, sem_post, sem_wait, sem_unlink
+
+[세마포어 강의](https://www.youtube.com/watch?v=HAbNx2RIBo8)
+
+- 세마포어 초기화
+
+  int sem_init(sem_t *sem, int pshared, unsigned int value);
+
+- 세마포어 값 감소 함수
+
+  int sem_wait(sem_t *sem);
+
+- 세마포어 값 증가 함수
+
+  int sem_post(sem_t *sem);
