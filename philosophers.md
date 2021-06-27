@@ -1,5 +1,5 @@
 # philosophers
-[reference_github](https://github.com/Glagan/42-Philosophers)
+[reference_github](https://github.com/Glagan/42-Philosophers)            
 [evaluation](https://github.com/secondfry/school21-checklists)
 
 ---
