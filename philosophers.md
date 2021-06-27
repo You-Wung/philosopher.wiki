@@ -1,7 +1,7 @@
 # philosophers
 [reference_github](https://github.com/Glagan/42-Philosophers)
-
 [evaluation](https://github.com/secondfry/school21-checklists)
+
 ---
 
 철학자 문제는 복수의 프로세스 및 스레드가 동시 동작할 때 발생하는 문제를 다룸.
