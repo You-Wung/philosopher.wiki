@@ -2,6 +2,8 @@
 [reference_github](https://github.com/Glagan/42-Philosophers)            
 [evaluation](https://github.com/secondfry/school21-checklists)
 
+문제1. 평가표 테케에서 가끔 알 수 없는 세그먼테이션 폴트 (ctrl + c 이후 실행 시 문제 가능성)
+문제2. 멀티 프로세스는 힙 스택 코드 모두 각 프로세스 별 할당되는데 세마포어는 전역변수가 아니더라도 프로세스 간 소통이 되는 이유
 ---
 
 철학자 문제는 복수의 프로세스 및 스레드가 동시 동작할 때 발생하는 문제를 다룸.
